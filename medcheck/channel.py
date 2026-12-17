@@ -214,7 +214,8 @@ class TelegramChannel(Channel):
                     self._call("answerCallbackQuery", {"callback_query_id": cq["id"]})
                 except Exception:
                     pass
-                agent.handle_button(str(cq["from"]["id"]), cq.get("data", ""))
+                chat = (cq.get("message") or {}).get("chat", {}).get("id", cq["from"]["id"])
+                agent.handle_button(str(chat), cq.get("data", ""))
                 continue
             m = u.get("message")
             if not m:

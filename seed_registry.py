@@ -1,8 +1,10 @@
 """Fill the medicine registry. Edit MEDICINES below, then run:
     python seed_registry.py            (adds to medcheck.db using chat IDs from .env)
+    python seed_registry.py --demo     (doses due 2 minutes from now, for recording a live demo)
     Safe to re-run: medicines already present are skipped.
 MOCK DATA: replace with the real list before real use."""
 import os, sys
+from datetime import datetime, timedelta
 from medcheck.__main__ import load_env
 from medcheck.store import Store
 
@@ -13,6 +15,13 @@ MEDICINES = [
     ("Amlodipine",  "5mg",   ["9:00 AM"],            "GP2", 30),
     ("Atorvastatin","10mg",  ["9:00 PM"],            "GP2", 12),
 ]
+
+if "--demo" in sys.argv:
+    t = datetime.now() + timedelta(minutes=2)
+    soon = t.strftime("%I:%M %p").lstrip("0")
+    MEDICINES = [("Crocin", "500mg", [soon], "GP1", 6), ("Metformin", "500mg", [soon], "GP1", 40),
+                 ("Amlodipine", "5mg", [soon], "GP2", 30)]
+    print("Demo doses are due at", soon)
 
 load_env()
 db = os.environ.get("MEDCHECK_DB", "medcheck.db")

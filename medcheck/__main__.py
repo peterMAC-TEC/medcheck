@@ -60,6 +60,16 @@ def build_live():
 def live():
     from .webhook import serve
     agent, channel = build_live()
+    # The timer thread and the message-listener thread share one SQLite
+    # connection, so every agent entry point runs under one lock.
+    _lock = threading.RLock()
+    def _locked(fn):
+        def wrapper(*a, **k):
+            with _lock:
+                return fn(*a, **k)
+        return wrapper
+    for _name in ("tick", "handle_message", "handle_button", "sunday_report", "daily_heartbeat"):
+        setattr(agent, _name, _locked(getattr(agent, _name)))
     def ticker():
         last_report = None
         last_heartbeat = None

@@ -2,7 +2,7 @@ import json, sqlite3
 
 class Store:
     def __init__(self, path=":memory:"):
-        self.db = sqlite3.connect(path)
+        self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         c = self.db.cursor()
         c.execute("CREATE TABLE IF NOT EXISTS medicines (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, dose TEXT, times TEXT, person TEXT, stock INTEGER, refill_alerted INTEGER DEFAULT 0)")

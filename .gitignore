@@ -8,3 +8,4 @@ medcheck-media/
 __pycache__/
 *.pyc
 .venv/
+live.log
