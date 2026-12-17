@@ -1,0 +1,60 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;width:1600px;height:1000px;font-family:"Segoe UI",Arial,sans-serif;background:#f6f5f0;color:#1d2420;position:relative;overflow:hidden}
+.hd{height:100px;background:#075E54;color:#fff;padding:12px 40px}.hd h1{margin:0;font-size:36px}.hd p{margin:2px 0 0;font-size:18px;opacity:.92}
+.abs{position:absolute}
+.card{background:#fff;border-radius:16px;padding:18px 22px;box-shadow:0 1px 4px #0002}
+.card h2{margin:0 0 10px;font-size:23px;color:#075E54}
+.step{display:flex;gap:12px;align-items:flex-start;margin-bottom:11px;font-size:19px;line-height:1.3}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:#075E54;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px;margin-top:1px}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:10px;margin-right:6px;vertical-align:2px}
+.c{background:#E3E1DA;color:#3a3d38}.a{background:#E3DFFA;color:#3c3489}.p{background:#D3EFE6;color:#085041}
+ul{margin:0;padding-left:24px;font-size:21px;line-height:1.45}li{margin-bottom:4px}
+.warn{background:#FFF3DC;border-radius:10px;padding:8px 12px;font-size:17px;margin-top:6px}
+.ft{position:absolute;left:0;right:0;bottom:0;height:46px;background:#1d2420;color:#e8ece9;font-size:17px;display:flex;align-items:center;justify-content:center;gap:34px}
+svg text{font-family:"Segoe UI",Arial,sans-serif}
+</style></head><body>
+<div class="hd"><h1>MedCheck: how it works</h1><p>A WhatsApp medicine reminder for grandparents. AI only helps understand people; plain code makes every decision.</p></div>
+
+<div class="abs card" style="left:30px;top:110px;width:1020px;height:420px;padding:10px 10px 0">
+<svg width="1000" height="400" viewBox="0 0 1000 400">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#555" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g stroke="#4a4d48" stroke-width="1.4" fill="none">
+<line x1="190" y1="100" x2="260" y2="100" marker-start="url(#ar)" marker-end="url(#ar)"/><line x1="190" y1="300" x2="260" y2="300" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<line x1="410" y1="110" x2="500" y2="110" marker-end="url(#ar)"/><line x1="500" y1="210" x2="410" y2="210" marker-end="url(#ar)"/>
+<line x1="570" y1="145" x2="570" y2="175" marker-end="url(#ar)"/><line x1="730" y1="145" x2="730" y2="175" marker-end="url(#ar)"/>
+<line x1="650" y1="250" x2="650" y2="280" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<line x1="800" y1="200" x2="868" y2="140" marker-end="url(#ar)"/><line x1="800" y1="225" x2="868" y2="265" marker-end="url(#ar)"/></g>
+<g font-size="22" font-weight="600" text-anchor="middle">
+<rect x="20" y="55" width="170" height="90" rx="12" fill="#D3EFE6" stroke="#0F6E56"/><text x="105" y="95" fill="#04342C">Grandparents</text><text x="105" y="122" font-size="16" font-weight="400" fill="#085041">Tap, type, voice</text>
+<rect x="20" y="255" width="170" height="90" rx="12" fill="#D3EFE6" stroke="#0F6E56"/><text x="105" y="295" fill="#04342C">Dad</text><text x="105" y="322" font-size="16" font-weight="400" fill="#085041">Alerts, restock</text>
+<rect x="260" y="55" width="150" height="290" rx="12" fill="#E3E1DA" stroke="#5F5E5A"/><text x="335" y="190" fill="#2C2C2A">WhatsApp</text><text x="335" y="218" font-size="16" font-weight="400" fill="#444">Meta Cloud API</text>
+<rect x="480" y="22" width="340" height="360" rx="18" fill="none" stroke="#888" stroke-dasharray="7 6"/><text x="650" y="46" font-size="17" font-weight="500" fill="#555">MedCheck server (Python)</text>
+<rect x="500" y="62" width="140" height="84" rx="10" fill="#E3E1DA" stroke="#5F5E5A"/><text x="570" y="100" fill="#2C2C2A" font-size="21">Webhook</text><text x="570" y="127" font-size="15" font-weight="400" fill="#444">Receives replies</text>
+<rect x="660" y="62" width="140" height="84" rx="10" fill="#E3E1DA" stroke="#5F5E5A"/><text x="730" y="100" fill="#2C2C2A" font-size="21">Scheduler</text><text x="730" y="127" font-size="15" font-weight="400" fill="#444">Every minute</text>
+<rect x="500" y="176" width="300" height="74" rx="10" fill="#E3E1DA" stroke="#5F5E5A"/><text x="650" y="210" fill="#2C2C2A" font-size="21">Agent rules</text><text x="650" y="236" font-size="15" font-weight="400" fill="#444">Decides, alerts, asks Dad</text>
+<rect x="500" y="282" width="300" height="74" rx="10" fill="#E3E1DA" stroke="#5F5E5A"/><text x="650" y="316" fill="#2C2C2A" font-size="21">SQLite file</text><text x="650" y="342" font-size="15" font-weight="400" fill="#444">Registry, stock, event log</text>
+<rect x="870" y="85" width="125" height="100" rx="12" fill="#E3DFFA" stroke="#534AB7"/><text x="932" y="125" fill="#26215C" font-size="20">OpenRouter</text><text x="932" y="150" font-size="15" font-weight="400" fill="#3c3489">LLM and vision</text>
+<rect x="870" y="220" width="125" height="100" rx="12" fill="#E3DFFA" stroke="#534AB7"/><text x="932" y="260" fill="#26215C" font-size="20">Groq</text><text x="932" y="285" font-size="15" font-weight="400" fill="#3c3489">Whisper voice</text></g>
+<g font-size="15" fill="#555" text-anchor="middle"><text x="443" y="100">webhook</text><text x="445" y="234">send</text></g>
+</svg></div>
+
+<div class="abs card" style="left:1070px;top:110px;width:500px;height:420px"><h2>One dose, step by step</h2>
+<div class="step"><div class="num">1</div><div><span class="chip c">CODE</span>Timer fires. Medicines due together are grouped.</div></div>
+<div class="step"><div class="num">2</div><div><span class="chip c">CODE</span>WhatsApp check-in with Yes / No buttons.</div></div>
+<div class="step"><div class="num">3</div><div><span class="chip p">PERSON</span>Grandparent taps, types or speaks.</div></div>
+<div class="step"><div class="num">4</div><div><span class="chip a">AI</span>Voice becomes text; reply is labelled (taken, missed, unclear...).</div></div>
+<div class="step"><div class="num">5</div><div><span class="chip c">CODE</span>Logs the dose, stock minus 1, refill alert if low.</div></div>
+<div class="warn">No reply: nudge at 30 min, alert Dad 15 min later. Unclear: ask once, then tell Dad.</div></div>
+
+<div class="abs card" style="left:30px;top:550px;width:500px;height:400px"><h2><span class="chip a">AI</span>3 jobs only</h2>
+<ul><li><b>Voice note to text.</b> Whisper large-v3 on Groq.</li><li><b>Label a reply:</b> taken, partial, snoozed, missed, unclear. Gemini Flash via OpenRouter.</li><li><b>Read a strip photo:</b> medicine name and count. Dad confirms before saving.</li></ul>
+<div class="warn" style="margin-top:14px">AI never changes data or contacts anyone by itself.</div></div>
+
+<div class="abs card" style="left:550px;top:550px;width:500px;height:400px"><h2><span class="chip c">CODE</span>Everything that matters</h2>
+<ul><li>Timing, nudges and escalation</li><li>Stock maths and refill alerts</li><li>Check-in text (fixed templates)</li><li>Medical-question detection (keyword rules)</li><li>Who may edit: only Dad</li><li>Read-back and Dad's Yes before any save</li><li>Alerts, weekly report, 9 PM heartbeat</li></ul></div>
+
+<div class="abs card" style="left:1070px;top:550px;width:500px;height:400px"><h2>Safety rules (tested)</h2>
+<ul><li>No medical advice, ever: "ask the doctor"</li><li>Changes only after Dad says Yes to a read-back</li><li>Grandparents can never edit</li><li>Unclear reply: never guess</li><li>Missing data: "I don't know"</li><li>9 test groups x 5 runs, all passing</li></ul></div>
+
+<div class="ft"><span>Keys: OpenRouter, Groq, Meta (WhatsApp)</span><span>Data: one local SQLite file</span><span>Status: built and tested in a simulator; live WhatsApp test pending</span></div>
+</body></html>

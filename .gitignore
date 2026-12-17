@@ -1,0 +1,10 @@
+# secrets
+.env
+*.pem
+# runtime data
+*.db
+medcheck-media/
+# python
+__pycache__/
+*.pyc
+.venv/

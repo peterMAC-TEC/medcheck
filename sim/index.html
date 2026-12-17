@@ -1,0 +1,57 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>MedCheck simulator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:#d9dbd5;color:#111}
+#bar{background:#111b21;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#bar b{font-size:15px;margin-right:6px}#clock{background:#005c4b;padding:5px 12px;border-radius:14px;font-weight:600;margin-right:8px}
+#bar button{background:#2a3942;color:#e9edef;border:0;padding:6px 11px;border-radius:14px;cursor:pointer;font-size:13px}
+#bar button:hover{background:#3b4a54}#bar .sep{width:1px;height:20px;background:#3b4a54;margin:0 4px}
+#phones{display:flex;gap:18px;justify-content:center;padding:18px;flex-wrap:wrap}
+.phone{width:330px;height:560px;background:#ECE5DD;border-radius:22px;border:8px solid #111;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 6px 18px #0004}
+.hd{background:#075E54;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.av{width:34px;height:34px;border-radius:50%;background:#cfd8d4;color:#075E54;display:flex;align-items:center;justify-content:center;font-weight:700}
+.hd small{display:block;font-size:11px;opacity:.8}
+.msgs{flex:1;overflow-y:auto;padding:10px 10px 4px;display:flex;flex-direction:column;gap:5px;background:#ECE5DD}
+.row{display:flex;flex-direction:column;max-width:82%}.row.bot{align-self:flex-start}.row.user{align-self:flex-end}
+.b{padding:6px 9px 4px;border-radius:8px;font-size:13.5px;line-height:1.35;white-space:pre-wrap;box-shadow:0 1px 1px #0002}
+.bot .b{background:#fff;border-top-left-radius:2px}.user .b{background:#DCF8C6;border-top-right-radius:2px}
+.t{font-size:10px;color:#667781;text-align:right;margin-top:2px}.vn{color:#075E54;font-weight:600}
+.btns{display:flex;gap:4px;margin-top:3px}.btns button{flex:1;background:#fff;color:#0a7cff;border:0;border-radius:8px;padding:7px;font-weight:600;cursor:pointer;box-shadow:0 1px 1px #0002;font-size:13px}
+.btns button:hover{background:#eef6ff}
+.ft{background:#f0f2f5;padding:6px;display:flex;gap:5px}.ft input{flex:1;border:0;border-radius:18px;padding:8px 12px;font-size:13px;outline:none}
+.ft button{border:0;background:#00a884;color:#fff;border-radius:50%;width:34px;cursor:pointer;font-size:14px}.ft .mic{background:#54656f}
+#stock{max-width:1060px;margin:0 auto 18px;padding:0 18px;font-size:13px;color:#333}
+#stock span{display:inline-block;background:#fff;border-radius:12px;padding:3px 10px;margin:2px}
+</style></head><body>
+<div id="bar"><b>MedCheck simulator</b><span id="clock">...</span><span id="aib" style="background:#3c3489;padding:5px 12px;border-radius:14px;font-size:12px;margin-right:8px"></span>
+<button onclick="go({act:'advance',minutes:1})">+1 min</button><button onclick="go({act:'advance',minutes:15})">+15 min</button><button onclick="go({act:'advance',minutes:30})">+30 min</button>
+<span class="sep"></span>
+<button onclick="go({act:'jump',to:'8:00'})">Go to 8:00 AM</button><button onclick="go({act:'jump',to:'9:00'})">9:00 AM</button><button onclick="go({act:'jump',to:'20:00'})">8:00 PM</button>
+<span class="sep"></span>
+<button onclick="go({act:'sunday'})">Sunday report</button><button onclick="go({act:'heartbeat'})">9 PM heartbeat</button><button onclick="go({act:'reset'})">Reset</button></div>
+<div id="phones"></div><div id="stock"></div><div id="ai" style="max-width:1060px;margin:0 auto 24px;padding:0 18px;font-size:13px"></div>
+<script>
+const WHO=[["GP1","Grandma","Grandparent"],["GP2","Grandpa","Grandparent"],["DAD","Dad","Manager"]];
+let st=null;
+async function go(d){const r=await fetch('/',{method:'POST',body:JSON.stringify(d)});st=await r.json();draw()}
+async function poll(){const r=await fetch('/state');st=await r.json();draw()}
+function build(){const p=document.getElementById('phones');
+WHO.forEach(([id,name,role])=>{const d=document.createElement('div');d.className='phone';
+d.innerHTML=`<div class="hd"><div class="av">M</div><div>MedCheck<small>chatting as ${name}</small></div></div><div class="msgs" id="m-${id}"></div>
+<div class="ft"><input id="i-${id}" placeholder="${id=='DAD'?'Try: added 2 strips of Crocin':'Message (try: took half)'}"><button class="mic" title="Voice note" onclick="voice('${id}')">&#127908;</button><button onclick="send('${id}')">&#10148;</button></div>`;
+p.appendChild(d);d.querySelector('input').addEventListener('keydown',e=>{if(e.key=='Enter')send(id)})})}
+function send(id){const i=document.getElementById('i-'+id),t=i.value.trim();if(!t)return;i.value='';go({act:'text',who:id,text:t})}
+function voice(id){const t=prompt('What does the voice note say?','took it');if(t)go({act:'voice',who:id,text:t})}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function draw(){if(!st)return;document.getElementById('clock').textContent=st.clock;
+WHO.forEach(([id])=>{const el=document.getElementById('m-'+id);const msgs=st.log.filter(m=>m.chat==id);
+const near=el.scrollHeight-el.scrollTop-el.clientHeight<60;let h='';
+msgs.forEach((m,i)=>{const last=i==msgs.length-1;
+const body=m.kind=='voice'&&m.from=='bot'?'<span class="vn">&#127911; Voice note</span><br>'+esc(m.text):m.kind=='voice'?'<span class="vn">&#127908; '+esc(m.text)+'</span>':esc(m.text);
+h+=`<div class="row ${m.from}"><div class="b">${body}<div class="t">${m.time}${m.from=='user'?' &#10003;&#10003;':''}</div></div>`;
+if(m.buttons.length&&last)h+='<div class="btns">'+m.buttons.map(b=>`<button onclick="go({act:'button',who:'${id}',label:'${b}'})">${b}</button>`).join('')+'</div>';
+h+='</div>'});el.innerHTML=h;if(near||msgs.length<3)el.scrollTop=el.scrollHeight});
+const a=st.ai;document.getElementById('aib').textContent=a.live?'AI: live ('+a.model+')':'AI: simulated';
+document.getElementById('ai').innerHTML='<b>AI calls (reply understanding):</b> '+(a.calls.length?a.calls.slice().reverse().map(c=>`<div style="background:#fff;border-radius:8px;padding:5px 10px;margin:3px 0">"${esc(c.input||'')}" &rarr; <b>${c.result}</b> <span style="color:#667">${c.ms} ms${c.error?' (fallback: '+esc(c.error)+')':''}</span></div>`).join(''):'<span style="color:#667">none yet. Reply to a check-in with words, like "haan le liya".</span>');
+document.getElementById('stock').innerHTML='<b>Stock ledger:</b> '+st.stock.map(s=>`<span>${s.name} (${s.person}): ${s.stock}</span>`).join('')}
+build();poll();setInterval(poll,3000);
+</script></body></html>

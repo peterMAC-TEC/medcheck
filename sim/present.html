@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>MedCheck: design and AI choices</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:#f4f5f2;color:#1b1f1d;line-height:1.5}
+header{background:#075E54;color:#fff;padding:28px 32px}header h1{margin:0 0 4px;font-size:26px}header p{margin:0;opacity:.85}
+main{max-width:1000px;margin:0 auto;padding:20px}
+section{background:#fff;border-radius:14px;padding:22px 26px;margin:18px 0;box-shadow:0 1px 3px #0001}
+h2{margin:0 0 4px;font-size:20px;color:#075E54}.sub{color:#5b6660;margin:0 0 14px;font-size:14px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin-right:6px;vertical-align:middle}
+.code{background:#e3e4df;color:#3a3d38}.ai{background:#e5e1fb;color:#3c3489}.ppl{background:#d8f1ea;color:#085041}.warn{background:#fdeacb;color:#7a4a05}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:18px}.col h3{margin:0 0 8px;font-size:15px}
+.step{border-radius:10px;padding:9px 12px;margin-bottom:6px;font-size:14px;border:1px solid #0001}.step small{display:block;color:#555;font-size:12px}
+.step.code{background:#eeeee9}.step.ai{background:#efecfd}.step.ppl{background:#e6f6f1}
+.arrow{text-align:center;color:#999;font-size:12px;margin:-2px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e6e8e3;vertical-align:top}
+th{background:#f4f5f2;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#5b6660}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.card{border:1px solid #e1e4de;border-radius:10px;padding:12px 14px;font-size:14px}.card b{display:block;margin-bottom:4px}
+.callout{background:#fff7e6;border-left:4px solid #e0a020;padding:10px 14px;border-radius:0 8px 8px 0;font-size:14px;margin-top:12px}
+ul{margin:6px 0 0 18px;padding:0}li{margin:3px 0}code{background:#eef0eb;padding:1px 5px;border-radius:4px;font-size:13px}
+</style></head><body>
+<header><h1>MedCheck: a medication reminder agent for family</h1><p>How it is designed, where AI is used, which tools and keys, and why</p></header><main>
+
+<section><h2>1. The problem and the idea</h2><p class="sub">One sentence for the class</p>
+<p>Grandparents forget medicines, and Dad can't watch all day. MedCheck messages them at dose time, nudges once, alerts Dad if they stay silent, tracks pill stock, and warns before anything runs out. <b>It never gives medical advice.</b></p></section>
+
+<section><h2>2. The workflow</h2><p class="sub"><span class="tag code">CODE</span> deterministic rules &nbsp; <span class="tag ai">AI</span> language or image understanding &nbsp; <span class="tag ppl">PERSON</span></p>
+<div class="flow">
+<div class="col"><h3>Dose loop (every day)</h3>
+<div class="step code"><span class="tag code">CODE</span>Scheduler ticks each minute<small>finds doses due, one combined message per person per time slot</small></div><div class="arrow">&#8595;</div>
+<div class="step code"><span class="tag code">CODE</span>Sends check-in with Yes / No buttons<small>message is a fixed template, not AI-written</small></div><div class="arrow">&#8595;</div>
+<div class="step ppl"><span class="tag ppl">PERSON</span>Grandparent taps, types or sends a voice note</div><div class="arrow">&#8595;</div>
+<div class="step ai"><span class="tag ai">AI</span>Voice note to text (Whisper)<small>then the LLM labels the reply: taken, partial, snoozed, missed, unclear</small></div><div class="arrow">&#8595;</div>
+<div class="step code"><span class="tag code">CODE</span>Logs the dose, stock minus 1, refill check<small>unclear reply: log exact words, ask once, then escalate</small></div><div class="arrow">&#8595;</div>
+<div class="step code"><span class="tag code">CODE</span>No reply: nudge at 30 min, alert Dad 15 min later</div></div>
+<div class="col"><h3>Dad's side</h3>
+<div class="step ppl"><span class="tag ppl">PERSON</span>Dad texts "added 2 strips of Crocin" or sends a strip photo</div><div class="arrow">&#8595;</div>
+<div class="step ai"><span class="tag ai">AI</span>Vision reads medicine name and pill count from a photo</div><div class="arrow">&#8595;</div>
+<div class="step code"><span class="tag code">CODE</span>Keyword rules classify the text<small>medical question, edit or restock</small></div><div class="arrow">&#8595;</div>
+<div class="step code"><span class="tag code">CODE</span>Prescription Guard: new medicine? flag it</div><div class="arrow">&#8595;</div>
+<div class="step code"><span class="tag code">CODE</span>Read-back, then wait for Dad's Yes<small>nothing is saved before this</small></div><div class="arrow">&#8595;</div>
+<div class="step code"><span class="tag code">CODE</span>Also: refill alert under 5 days, Sunday report, 9 PM heartbeat</div></div>
+</div></section>
+
+<section><h2>3. Where AI is used, and where it is not</h2><p class="sub">Checked against the code, not just the README</p>
+<table><tr><th>Job</th><th>Done by</th><th>Why</th></tr>
+<tr><td>Understand a free-text reply ("took half", "later", "haan")</td><td><span class="tag ai">LLM</span></td><td>Human language is messy; rules would miss phrasings.</td></tr>
+<tr><td>Read a strip photo</td><td><span class="tag ai">LLM vision</span></td><td>Reading packaging text from an image is what vision models do well.</td></tr>
+<tr><td>Voice note to text</td><td><span class="tag ai">Whisper</span></td><td>Grandparents may prefer speaking to typing.</td></tr>
+<tr><td>Detect a medical question, parse "add..." and restock text</td><td><span class="tag code">Keyword rules</span></td><td>Predictable and testable. The cost: unusual phrasing can be missed (see slide 8).</td></tr>
+<tr><td>Write the check-in message</td><td><span class="tag code">Template</span></td><td>Safety wording should be identical every time, with no hallucination risk.</td></tr>
+<tr><td>Timing, stock maths, logging, alerts, read-back, permissions</td><td><span class="tag code">Plain code</span></td><td>These have consequences. They must be exact and testable, so no AI.</td></tr>
+<tr><td>Voice-style nudges</td><td><span class="tag code">gTTS</span> (text to speech)</td><td>Free, no key. Not an AI decision.</td></tr></table>
+<div class="callout"><b>Design rule:</b> AI may interpret words and pictures. Code makes every decision that changes data or contacts someone. If the AI is unsure, the code asks again or escalates to Dad. It never guesses.</div></section>
+
+<section><h2>4. Are "skills" or sub-agents used?</h2><p class="sub">Short answer: no skills inside the product</p>
+<div class="cards">
+<div class="card"><b>Claude skills</b>None in the running system. The agent is ordinary Python calling APIs. Skills only exist as tooling in the Claude app I used to build and demo it.</div>
+<div class="card"><b>Sub-agent: "Prescription Guard"</b>Described as a sub-agent in the spec, but implemented as a plain code check: if a medicine name isn't in the registry, flag "confirm with the prescriber". It is a rule, not a second LLM.</div>
+<div class="card"><b>The spec file (<code>cloud.md</code>)</b>Defines the agent's role, 6 hard rules, people, timers and tools. The code implements it. It acts as the agent's "constitution".</div>
+<div class="card"><b>Evals (<code>evals.md</code>)</b>Pass rules were written before tests ran. 9 test groups x 5 runs, all passing. Hard blocks: medical advice, unconfirmed edits, undelivered missed-dose alerts, invented numbers.</div></div></section>
+
+<section><h2>5. Tools, and why each one</h2>
+<table><tr><th>Tool</th><th>Role</th><th>Why this one</th></tr>
+<tr><td>Python (standard library)</td><td>Whole app</td><td>Few dependencies, easy to run anywhere.</td></tr>
+<tr><td>SQLite</td><td>Registry, stock, event log</td><td>One local file, no server, every event auditable.</td></tr>
+<tr><td>Scheduler loop</td><td>Dose times, nudges, Sunday report</td><td>Simple loop every 30s. Reminders need exact timing, which AI can't provide.</td></tr>
+<tr><td>WhatsApp Cloud API (Meta)</td><td>The only channel</td><td>Families already use WhatsApp. Native Yes/No reply buttons, voice notes and photos all work.</td></tr>
+<tr><td>Webhook server (port 8080)</td><td>Receives every reply from WhatsApp</td><td>Meta pushes each message to our public HTTPS URL. We check its signature, so fake messages are rejected.</td></tr>
+<tr><td>OpenRouter</td><td>Gateway to the LLM</td><td>One key and one API for many models, easy to switch.</td></tr>
+<tr><td>Groq (Whisper large-v3)</td><td>Voice transcription</td><td>Fast, with a free tier.</td></tr>
+<tr><td>gTTS</td><td>Voice-note audio</td><td>Free, no key.</td></tr>
+<tr><td>Fake channel / model / clock</td><td>Tests and demo</td><td>Runs a whole day in seconds with no keys, so evals are repeatable.</td></tr></table></section>
+
+<section><h2>6. API keys: who issues them</h2>
+<table><tr><th>Key</th><th>From</th><th>Used for</th><th>Cost</th></tr>
+<tr><td><code>OPENROUTER_API_KEY</code></td><td>openrouter.ai (my account)</td><td>LLM replies and photo reading</td><td>Pay per use, tiny here</td></tr>
+<tr><td><code>GROQ_API_KEY</code></td><td>console.groq.com</td><td>Voice to text</td><td>Free tier</td></tr>
+<tr><td><code>WHATSAPP_TOKEN</code>, <code>WHATSAPP_PHONE_NUMBER_ID</code></td><td>Meta for Developers (WhatsApp product)</td><td>Sending messages</td><td>Free test number</td></tr>
+<tr><td><code>WHATSAPP_APP_SECRET</code>, <code>WHATSAPP_VERIFY_TOKEN</code></td><td>Meta app settings; verify token is a string we choose</td><td>Webhook signature check and handshake</td><td>Free</td></tr>
+<tr><td><code>GEMINI_API_KEY</code></td><td>Google AI Studio</td><td>Alternative to OpenRouter</td><td>Free tier</td></tr></table>
+<div class="callout">Keys live only in a local <code>.env</code> file. Never in the code, chat or GitHub. Treat a bot token like a password.</div></section>
+
+<section><h2>7. Which model, and why (and why not others)</h2>
+<div class="cards">
+<div class="card"><b>Chosen: a Gemini Flash model (default <code>google/gemini-3.1-flash-lite</code>) through OpenRouter</b><ul><li>The jobs are small: label a short reply, read a pill-strip photo.</li><li>Fast and cheap, with vision included.</li><li>OpenRouter lets me swap models by changing one setting.</li></ul></div>
+<div class="card"><b>Why not a bigger model (Claude, GPT, larger Gemini)?</b><ul><li>Overkill for a one-word classification.</li><li>More cost and more waiting for no safety gain.</li><li>A smarter model doesn't remove the need for the code safeguards.</li></ul></div>
+<div class="card"><b>Why not let the AI run everything (a free agent)?</b><ul><li>An AI could invent a stock number or give advice.</li><li>Timing and permissions must be exact.</li><li>Hard to test, and risky with real medicines.</li></ul></div>
+<div class="card"><b>Why not no AI at all?</b><ul><li>Rules can't understand "took half", other languages or voice notes.</li><li>Photos of strips need vision.</li></ul></div></div>
+<p class="sub" style="margin-top:12px">The model name is a default. Anyone can change it in <code>.env</code> to whatever their OpenRouter account supports.</p></section>
+
+<section><h2>8. Honest limits and what I'd improve</h2><div class="cards">
+<div class="card"><span class="tag warn">LIMIT</span><b>Medical questions use keyword rules</b>"Is it okay to skip tonight?" works, but a new phrasing could slip past and get "I don't know" rather than "ask the doctor". Fix: let the LLM judge, with the code deciding "when unsure, refuse and alert Dad".</div>
+<div class="card"><span class="tag warn">LIMIT</span><b>One Yes covers a whole time slot</b>If a grandparent took only one of two pills, "No" alerts Dad about both. This errs toward safety.</div>
+<div class="card"><span class="tag warn">LIMIT</span><b>Needs an always-on machine with a public HTTPS address</b>WhatsApp delivers replies by webhook, so the server must be reachable. If it stops, reminders stop. The 9 PM heartbeat to Dad is the early warning.</div>
+<div class="card"><span class="tag warn">LIMIT</span><b>WhatsApp 24-hour rule</b>WhatsApp only lets a business send free-form messages within 24 hours of the user last writing. Dose reminders start the conversation, so they need an approved message template. The code does not send templates yet.</div>
+<div class="card"><span class="tag warn">LIMIT</span><b>Tested with fakes first</b>Evals use a fake model. Real-world testing with real voices and photos is still needed.</div></div></section>
+
+<section><h2>9. The 20-second summary</h2><p><b>Code does everything that matters, and AI only helps understand people.</b> Rules were written before tests, the system is tested in seconds with fake parts, and any AI uncertainty ends with a human (Dad) being told.</p></section>
+</main></body></html>

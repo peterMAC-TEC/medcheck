@@ -1,0 +1,5 @@
+python-telegram-bot>=21.0
+google-generativeai>=0.8
+groq>=0.11
+Pillow>=10.0
+gtts>=2.5 ; optional, free TTS voice notes
